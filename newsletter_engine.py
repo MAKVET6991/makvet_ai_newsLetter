@@ -129,13 +129,14 @@ def main():
     articles = fetch_latest_ai_news()
     edition = write_newsletter_edition(articles)
     html_out = build_html_email(edition, date_str)
-    with open("docs/index.html", "w", encoding="utf-8") as f:
+    os.makedirs("docs", exist_ok=True); open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html_out)
     send_via_brevo(edition["subject"], html_out)
     print("NEWSLETTER_EDITION_GENERATED:", edition["subject"])
 
 if __name__ == "__main__":
     main()
+
 
 
 
