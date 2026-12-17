@@ -92,37 +92,25 @@ def build_html_email(edition, date_str):
 </body></html>"""
 
 def send_via_brevo(subject, html_content):
-    api_key = os.environ.get("BREVO_API_KEY", "").strip()
-    sender_email = os.environ.get("SENDER_EMAIL", "malik@makvetmarket.com").strip()
-    list_id = int(os.environ.get("BREVO_LIST_ID", "2"))
-    if not api_key:
-        print("BREVO_API_KEY not set yet - saved HTML archive locally.")
+    api_key = os.environ.get('BREVO_API_KEY', '').strip()
+    sender_email = os.environ.get('SENDER_EMAIL', '').strip()
+    list_id = int(os.environ.get('BREVO_LIST_ID', '2'))
+    if not api_key or not sender_email:
+        print('Missing BREVO_API_KEY or SENDER_EMAIL')
         return
-    payload = json.dumps({
-        "name": f"MakVet AI Daily {datetime.utcnow().strftime('%Y-%m-%d')}",
-        "subject": subject,
-        "sender": {"name": "MakVet AI Daily", "email": sender_email},
-        "type": "classic",
-        "htmlContent": html_content,
-        "recipients": {"listIds": [list_id]},
-        "replyTo": sender_email
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://brevo.com",
-        data=payload,
-        headers={"api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"}
-    )
-    resp = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
-    camp = json.loads(resp)
-    camp_id = camp.get("id")
-    if camp_id:
-        send_req = urllib.request.Request(
-            f"https://brevo.com{camp_id}/sendNow",
-            data=b"{}",
-            headers={"api-key": api_key, "Content-Type": "application/json"}
-        )
-        urllib.request.urlopen(send_req, timeout=25)
-        print(f"BREVO_CAMPAIGN_SENT_SUCCESSFULLY! ID: {camp_id}")
+    hdrs = {'api-key': api_key, 'Content-Type': 'application/json', 'Accept': 'application/json'}
+    contacts = [{'email': sender_email}]
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(f'https://brevo.com{list_id}/contacts?limit=300', headers=hdrs), timeout=20).read().decode()
+        for item in json.loads(r).get('contacts', []):
+            if item.get('email') and item['email'] != sender_email:
+                contacts.append({'email': item['email']})
+    except Exception as ex:
+        print('Contacts fetch note:', ex)
+    for person in contacts:
+        pl = json.dumps({'sender': {'name': 'MakVet AI Daily', 'email': sender_email}, 'to': [person], 'subject': subject, 'htmlContent': html_content}).encode('utf-8')
+        urllib.request.urlopen(urllib.request.Request('https://brevo.com', data=pl, headers=hdrs), timeout=25)
+    print(f'BREVO_NEWSLETTER_SENT_TO_{len(contacts)}_SUBSCRIBERS!')
 
 def main():
     date_str = datetime.utcnow().strftime('%B %d, %Y')
@@ -136,5 +124,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
 
