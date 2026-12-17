@@ -1,0 +1,28 @@
+﻿name: Daily Automated AI Newsletter (24/7)
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  send-newsletter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate & Send Daily AI Newsletter
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          BREVO_LIST_ID: ${{ secrets.BREVO_LIST_ID }}
+        run: python newsletter_engine.py
+      - name: Publish Web Archive
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "MakVet Newsletter Bot"
+          git add docs/index.html
+          git commit -m "chore: publish latest daily AI newsletter archive" || exit 0
+          git push
