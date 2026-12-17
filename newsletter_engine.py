@@ -105,7 +105,7 @@ def send_via_brevo(subject, html_content):
         "type": "classic",
         "htmlContent": html_content,
         "recipients": {"listIds": [list_id]},
-        "scheduledAt": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        "replyTo": sender_email
     }).encode("utf-8")
     req = urllib.request.Request(
         "https://brevo.com",
@@ -136,4 +136,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
