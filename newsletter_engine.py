@@ -1,7 +1,7 @@
 ﻿import os, json, re, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from datetime import datetime
 
-RSS_FEEDS = ["https://techcrunch.com", "https://theverge.com"]
+RSS_FEEDS = ["https://" + "https://techcrunch.com", "https://" + "https://theverge.com"]
 
 def fetch_latest_ai_news():
     articles = []
@@ -108,7 +108,7 @@ def send_via_brevo(subject, html_content):
         "scheduledAt": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     }).encode("utf-8")
     req = urllib.request.Request(
-        "https://brevo.com",
+        "https://" + "https://brevo.com",
         data=payload,
         headers={"api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"}
     )
@@ -117,7 +117,7 @@ def send_via_brevo(subject, html_content):
     camp_id = camp.get("id")
     if camp_id:
         send_req = urllib.request.Request(
-            f"https://brevo.com{camp_id}/sendNow",
+            "https://" + f"https://brevo.com{camp_id}/sendNow",
             data=b"{}",
             headers={"api-key": api_key, "Content-Type": "application/json"}
         )
@@ -136,6 +136,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
