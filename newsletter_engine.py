@@ -1,4 +1,4 @@
-import os, json, re, random, urllib.request, urllib.parse
+import os, json, re, random, urllib.request, urllib.parse, urllib.error
 from datetime import datetime
 
 STORE_URL = "https://makvetmarket.com"
@@ -38,7 +38,7 @@ MY_APPS = [
 
 def fetch_live_store_products():
     products = []
-    headers = {"User-Agent": "MakVetShowcaseBot/1.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     try:
         api_url = f"{STORE_URL}/wp-json/wc/store/v1/products?per_page=30"
         raw = urllib.request.urlopen(urllib.request.Request(api_url, headers=headers), timeout=20).read().decode("utf-8", errors="ignore")
@@ -133,23 +133,40 @@ def send_via_brevo(subject, html_content):
     sender_email = os.environ.get('SENDER_EMAIL', '').strip()
     list_id = int(os.environ.get('BREVO_LIST_ID', '2'))
     if not api_key or not sender_email:
-        print('Missing secrets')
+        print('Missing secrets: BREVO_API_KEY or SENDER_EMAIL')
         return
-    hdrs = {'api-key': api_key, 'Content-Type': 'application/json', 'Accept': 'application/json'}
+    hdrs = {
+        'api-key': api_key,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+    }
     contacts = [{'email': sender_email}]
     try:
-        u_list = 'https://' + 'brevo.com' + f'/v3/contacts/lists/{list_id}/contacts?limit=300'
+        u_list = f'https://brevo.com{list_id}/contacts?limit=300'
         r = urllib.request.urlopen(urllib.request.Request(u_list, headers=hdrs), timeout=20).read().decode()
         for item in json.loads(r).get('contacts', []):
             if item.get('email') and item['email'] != sender_email:
                 contacts.append({'email': item['email']})
     except Exception as ex:
         print('Contacts fetch note:', ex)
-    u_send = 'https://' + 'brevo.com' + '/v3/smtp/email'
+
+    u_send = 'https://brevo.com'
+    sent_count = 0
     for person in contacts:
-        pl = json.dumps({'sender': {'name': 'MAKVET Marketplace & AI', 'email': sender_email}, 'to': [person], 'subject': subject, 'htmlContent': html_content}).encode('utf-8')
-        urllib.request.urlopen(urllib.request.Request(u_send, data=pl, headers=hdrs), timeout=25)
-    print(f'BREVO_SENT_OK_TO_{len(contacts)}_SUBSCRIBERS!')
+        try:
+            pl = json.dumps({
+                'sender': {'name': 'MAKVET Marketplace & AI', 'email': sender_email},
+                'to': [person],
+                'subject': subject,
+                'htmlContent': html_content
+            }).encode('utf-8')
+            urllib.request.urlopen(urllib.request.Request(u_send, data=pl, headers=hdrs), timeout=25)
+            sent_count += 1
+        except urllib.error.HTTPError as he:
+            print(f'Brevo HTTP {he.code} for {person["email"]}:', he.read().decode('utf-8', errors='ignore'))
+            raise
+    print(f'BREVO_SENT_OK_TO_{sent_count}_SUBSCRIBERS!')
 
 def main():
     date_str = datetime.utcnow().strftime('%B %d, %Y')
