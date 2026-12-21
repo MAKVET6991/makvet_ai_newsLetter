@@ -53,7 +53,7 @@ def fetch_live_store_products():
             if title and link:
                 products.append({
                     "headline": f"{title} {f'({price_str})' if price_str else ''}".strip(),
-                    "takeaway": desc if desc else "Curated smart essential with fast US shipping from MAKVET Marketplace. Use code WELCOME15 for 15% OFF your first order.",
+                    "takeaway": desc if desc else "Curated smart essential with fast worldwide shipping from MAKVET Marketplace. Use code WELCOME15 for 15% OFF your first order.",
                     "url": link
                 })
     except Exception:
@@ -65,12 +65,12 @@ def fetch_live_store_products():
     fallback_products = [
         {
             "headline": "14-Drawer Rolling Storage Cart ($149.99)",
-            "takeaway": "Organize your home, office, or studio effortlessly with 14 smooth-glide drawers and fast US shipping. Use code WELCOME15 for 15% OFF.",
+            "takeaway": "Organize your home, office, or studio effortlessly with 14 smooth-glide drawers and fast worldwide shipping. Use code WELCOME15 for 15% OFF.",
             "url": f"{STORE_URL}/shop/"
         },
         {
             "headline": "2-in-1 Fir Wood Elevated Greenhouse ($159.17)",
-            "takeaway": "Extend your growing season with a durable fir wood cold frame and slatted shelf. Fast US delivery from MAKVET Marketplace.",
+            "takeaway": "Extend your growing season with a durable fir wood cold frame and slatted shelf. Fast worldwide delivery from MAKVET Marketplace.",
             "url": f"{STORE_URL}/shop/"
         },
         {
@@ -80,7 +80,7 @@ def fetch_live_store_products():
         },
         {
             "headline": "2-Tier Kitchen Dish Drying Rack with Cover ($59.18)",
-            "takeaway": "Keep your dishes clean, dry, and dust-free with a sleek two-tier covered drying station shipped fast across the US.",
+            "takeaway": "Keep your dishes clean, dry, and dust-free with a sleek two-tier covered drying station shipped fast worldwide.",
             "url": f"{STORE_URL}/shop/"
         }
     ]
@@ -113,10 +113,10 @@ def build_html_email(products, apps, date_str):
     <div style="background:#0f172a;color:#ffffff;padding:28px 24px;text-align:center;">
       <div style="font-size:12px;letter-spacing:2px;color:#38bdf8;font-weight:bold;">MALIK ANAS HOLDINGS LLC</div>
       <h1 style="margin:8px 0 4px 0;font-size:25px;">MakVet Smart Store & AI Ecosystem</h1>
-      <div style="color:#94a3b8;font-size:13px;">{date_str} • Fast US Shipping + Autonomous Business AI</div>
+      <div style="color:#94a3b8;font-size:13px;">{date_str} • Worldwide Shipping + Autonomous Business AI</div>
     </div>
     <div style="padding:24px;">
-      <p style="color:#1e293b;font-size:15px;line-height:1.6;margin-top:0;">Welcome! Explore today's featured essentials from <strong>MAKVET Marketplace</strong> (use code <strong>WELCOME15</strong> for 15% OFF) and our autonomous AI platforms built to grow your business:</p>
+      <p style="color:#1e293b;font-size:15px;line-height:1.6;margin-top:0;">Welcome! Explore today's featured essentials from <strong>MAKVET Marketplace</strong> (use code <strong>WELCOME15</strong> for 15% OFF) and our autonomous AI platforms built to grow your business globally:</p>
       <h2 style="font-size:16px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:20px;">Trending Products at MakVetMarket.com</h2>
       {products_html}
       <h2 style="font-size:16px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:24px;">Our Autonomous AI Applications & Ventures</h2>
@@ -138,14 +138,14 @@ def send_via_brevo(subject, html_content):
     hdrs = {'api-key': api_key, 'Content-Type': 'application/json', 'Accept': 'application/json'}
     contacts = [{'email': sender_email}]
     try:
-        u_list = 'https://brevo.com' + f'/v3/contacts/lists/{list_id}/contacts?limit=300'
+        u_list = 'https://' + 'brevo.com' + f'/v3/contacts/lists/{list_id}/contacts?limit=300'
         r = urllib.request.urlopen(urllib.request.Request(u_list, headers=hdrs), timeout=20).read().decode()
         for item in json.loads(r).get('contacts', []):
             if item.get('email') and item['email'] != sender_email:
                 contacts.append({'email': item['email']})
     except Exception as ex:
         print('Contacts fetch note:', ex)
-    u_send = 'https://brevo.com' + '/v3/smtp/email'
+    u_send = 'https://' + 'brevo.com' + '/v3/smtp/email'
     for person in contacts:
         pl = json.dumps({'sender': {'name': 'MAKVET Marketplace & AI', 'email': sender_email}, 'to': [person], 'subject': subject, 'htmlContent': html_content}).encode('utf-8')
         urllib.request.urlopen(urllib.request.Request(u_send, data=pl, headers=hdrs), timeout=25)
