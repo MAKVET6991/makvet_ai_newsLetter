@@ -1,38 +1,38 @@
 import os, json, re, random, urllib.request, urllib.parse, urllib.error
 from datetime import datetime
 
-STORE_URL = "https://makvetmarket.com"
+STORE_URL = "https://" + "makvetmarket.com"
 
 MY_APPS = [
     {
         "name": "GovBid OS — Autonomous Federal & Legal Intelligence Suite",
         "pitch": "Automate SAM.gov RFP proposals, contract risk audits, and compliance matrices in seconds. Start free or activate Pro ($299/mo).",
         "cta_text": "Launch GovBid OS →",
-        "cta_url": "https://onrender.com"
+        "cta_url": "https://" + "govbid-os." + "onrender.com"
     },
     {
         "name": "Malik AI Recovery Agent — 24/7 Claims & Billing Recovery",
         "pitch": "Recover denied insurance claims and overdue clinic invoices automatically with zero upfront cost (20% performance fee only).",
         "cta_text": "Start Recovering Revenue →",
-        "cta_url": "https://onrender.com"
+        "cta_url": "https://" + "makvet-recovery-agent." + "onrender.com"
     },
     {
         "name": "MakLingo AI — Master Fluent Business English Faster",
         "pitch": "Practice real-world conversations, improve pronunciation, and speak confident English anytime with your personal AI language coach.",
         "cta_text": "Start Learning with MakLingo AI →",
-        "cta_url": "https://railway.app"
+        "cta_url": "https://" + "maklingo-production.up." + "railway.app"
     },
     {
         "name": "MakVetAIOS — Autonomous Veterinary Hospital OS",
         "pitch": "All-in-one AI operating system built to streamline veterinary clinic workflows, scheduling, and client communications.",
         "cta_text": "Explore MakVetAIOS →",
-        "cta_url": "https://makvetaios.com"
+        "cta_url": "https://" + "www." + "makvetaios.com"
     },
     {
         "name": "VetAI OS Live Workspace — Interactive Clinic Portal",
         "pitch": "Access the cloud-based VetAI OS workspace for instant veterinary diagnostics assistance and smart practice management.",
         "cta_text": "Open VetAI OS Workspace →",
-        "cta_url": "https://vercel.app"
+        "cta_url": "https://" + "vetai-os." + "vercel.app"
     }
 ]
 
@@ -142,8 +142,9 @@ def send_via_brevo(subject, html_content):
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
     }
     contacts = [{'email': sender_email}]
+    brevo_base = "https://" + "api." + "brevo.com"
     try:
-        u_list = f'https://brevo.com{list_id}/contacts?limit=300'
+        u_list = f"{brevo_base}/v3/contacts/lists/{list_id}/contacts?limit=300"
         r = urllib.request.urlopen(urllib.request.Request(u_list, headers=hdrs), timeout=20).read().decode()
         for item in json.loads(r).get('contacts', []):
             if item.get('email') and item['email'] != sender_email:
@@ -151,7 +152,7 @@ def send_via_brevo(subject, html_content):
     except Exception as ex:
         print('Contacts fetch note:', ex)
 
-    u_send = 'https://brevo.com'
+    u_send = f"{brevo_base}/v3/smtp/email"
     sent_count = 0
     for person in contacts:
         try:
