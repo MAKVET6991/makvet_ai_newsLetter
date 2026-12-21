@@ -8,19 +8,31 @@ MY_APPS = [
         "name": "GovBid OS — Autonomous Federal & Legal Intelligence Suite",
         "pitch": "Automate SAM.gov RFP proposals, contract risk audits, and compliance matrices in seconds. Start free or activate Pro ($299/mo).",
         "cta_text": "Launch GovBid OS →",
-        "cta_url": "https://onrender.com"
+        "cta_url": "https://govbid-os.onrender.com"
     },
     {
         "name": "Malik AI Recovery Agent — 24/7 Claims & Billing Recovery",
         "pitch": "Recover denied insurance claims and overdue clinic invoices automatically with zero upfront cost (20% performance fee only).",
         "cta_text": "Start Recovering Revenue →",
-        "cta_url": "https://onrender.com"
+        "cta_url": "https://makvet-recovery-agent.onrender.com"
+    },
+    {
+        "name": "MakLingo AI — Master Fluent Business English Faster",
+        "pitch": "Practice real-world conversations, improve pronunciation, and speak confident English anytime with your personal AI language coach.",
+        "cta_text": "Start Learning with MakLingo AI →",
+        "cta_url": "https://maklingo-production.up.railway.app"
     },
     {
         "name": "MakVetAIOS — Autonomous Veterinary Hospital OS",
         "pitch": "All-in-one AI operating system built to streamline veterinary clinic workflows, scheduling, and client communications.",
         "cta_text": "Explore MakVetAIOS →",
-        "cta_url": "https://makvetaios.com"
+        "cta_url": "https://www.makvetaios.com"
+    },
+    {
+        "name": "VetAI OS Live Workspace — Interactive Clinic Portal",
+        "pitch": "Access the cloud-based VetAI OS workspace for instant veterinary diagnostics assistance and smart practice management.",
+        "cta_text": "Open VetAI OS Workspace →",
+        "cta_url": "https://vetai-os.vercel.app"
     }
 ]
 
@@ -100,14 +112,14 @@ def build_html_email(products, apps, date_str):
   <div style="max-width:600px;margin:24px auto;background:#f8fafc;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
     <div style="background:#0f172a;color:#ffffff;padding:28px 24px;text-align:center;">
       <div style="font-size:12px;letter-spacing:2px;color:#38bdf8;font-weight:bold;">MALIK ANAS HOLDINGS LLC</div>
-      <h1 style="margin:8px 0 4px 0;font-size:25px;">MakVet Smart Store & AI Suite</h1>
+      <h1 style="margin:8px 0 4px 0;font-size:25px;">MakVet Smart Store & AI Ecosystem</h1>
       <div style="color:#94a3b8;font-size:13px;">{date_str} • Fast US Shipping + Autonomous Business AI</div>
     </div>
     <div style="padding:24px;">
-      <p style="color:#1e293b;font-size:15px;line-height:1.6;margin-top:0;">Welcome! Explore today's featured essentials from <strong>MAKVET Marketplace</strong> (use code <strong>WELCOME15</strong> for 15% OFF) and our autonomous AI software built to grow your business:</p>
+      <p style="color:#1e293b;font-size:15px;line-height:1.6;margin-top:0;">Welcome! Explore today's featured essentials from <strong>MAKVET Marketplace</strong> (use code <strong>WELCOME15</strong> for 15% OFF) and our autonomous AI platforms built to grow your business:</p>
       <h2 style="font-size:16px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:20px;">Trending Products at MakVetMarket.com</h2>
       {products_html}
-      <h2 style="font-size:16px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:24px;">Our Autonomous AI Applications</h2>
+      <h2 style="font-size:16px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:24px;">Our Autonomous AI Applications & Ventures</h2>
       {apps_html}
     </div>
     <div style="background:#e2e8f0;color:#475569;padding:16px;text-align:center;font-size:12px;">
@@ -126,14 +138,14 @@ def send_via_brevo(subject, html_content):
     hdrs = {'api-key': api_key, 'Content-Type': 'application/json', 'Accept': 'application/json'}
     contacts = [{'email': sender_email}]
     try:
-        u_list = 'https://' + 'api.brevo.com' + f'/v3/contacts/lists/{list_id}/contacts?limit=300'
+        u_list = 'https://' + 'brevo.com' + f'/v3/contacts/lists/{list_id}/contacts?limit=300'
         r = urllib.request.urlopen(urllib.request.Request(u_list, headers=hdrs), timeout=20).read().decode()
         for item in json.loads(r).get('contacts', []):
             if item.get('email') and item['email'] != sender_email:
                 contacts.append({'email': item['email']})
     except Exception as ex:
         print('Contacts fetch note:', ex)
-    u_send = 'https://' + 'api.brevo.com' + '/v3/smtp/email'
+    u_send = 'https://' + 'brevo.com' + '/v3/smtp/email'
     for person in contacts:
         pl = json.dumps({'sender': {'name': 'MAKVET Marketplace & AI', 'email': sender_email}, 'to': [person], 'subject': subject, 'htmlContent': html_content}).encode('utf-8')
         urllib.request.urlopen(urllib.request.Request(u_send, data=pl, headers=hdrs), timeout=25)
